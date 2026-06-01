@@ -1,0 +1,196 @@
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lato', sans-serif;
+    background: #0d0a18;
+    color: #f9eef5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+
+  #stars { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .star { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; animation: twinkle var(--d,3s) ease-in-out infinite var(--delay,0s); opacity:var(--op,0.6); }
+  @keyframes twinkle { 0%,100%{opacity:var(--op,0.6);transform:scale(1)} 50%{opacity:0.1;transform:scale(0.5)} }
+
+  .page { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 24px; }
+
+  .env-wrap { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .envelope { width:290px; height:210px; position:relative; cursor:pointer; transition:transform 0.3s; }
+  .envelope:hover { transform:scale(1.03) rotate(-1deg); }
+  .env-body { width:100%; height:100%; background:#e8c8e0; border-radius:4px 4px 10px 10px; position:relative; box-shadow:0 24px 64px rgba(0,0,0,0.55); overflow:hidden; }
+  .env-flap { position:absolute; top:0; left:0; width:0; height:0; border-left:145px solid transparent; border-right:145px solid transparent; border-top:105px solid #c9a0c4; transform-origin:top center; transition:transform 0.65s cubic-bezier(.4,0,.2,1); z-index:2; }
+  .env-flap.open { transform:rotateX(180deg); }
+  .env-left { position:absolute; bottom:0; left:0; width:0; height:0; border-bottom:105px solid #d4aed0; border-right:145px solid transparent; }
+  .env-right { position:absolute; bottom:0; right:0; width:0; height:0; border-bottom:105px solid #c49ac0; border-left:145px solid transparent; }
+  .env-bottom { position:absolute; bottom:0; left:0; width:100%; height:52%; background:#d4aed0; }
+  .seal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:48px; height:48px; background:#9b2a6e; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:3; box-shadow:0 4px 14px rgba(155,42,110,0.65); animation:pulse-seal 2s ease-in-out infinite; }
+  @keyframes pulse-seal { 0%,100%{box-shadow:0 4px 14px rgba(155,42,110,0.65)} 50%{box-shadow:0 4px 28px rgba(155,42,110,1),0 0 0 8px rgba(155,42,110,0.12)} }
+
+  .open-hint { margin-top:22px; font-size:12px; color:#b07898; letter-spacing:2.5px; text-transform:uppercase; animation:fade-bounce 2s ease-in-out infinite; }
+  @keyframes fade-bounce { 0%,100%{opacity:0.5;transform:translateY(0)} 50%{opacity:1;transform:translateY(-5px)} }
+
+  .letter-page { display:none; max-width:640px; width:100%; animation:fadeInUp 0.9s ease forwards; }
+  .letter-page.visible { display:block; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+
+  .letter-card { background:#fdf5fb; border-radius:3px; padding:52px 48px; position:relative; box-shadow:0 32px 80px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(200,140,200,0.25); color:#2a1020; }
+  .letter-card::before { content:''; position:absolute; top:0; left:48px; right:48px; height:3px; background:linear-gradient(90deg,transparent,#c97ab0,transparent); }
+
+  .letter-date { font-family:'Lato',sans-serif; font-weight:300; font-size:12px; color:#a06888; letter-spacing:1.8px; margin-bottom:30px; }
+  .letter-greeting { font-family:'Playfair Display',serif; font-size:26px; font-weight:400; color:#9b2a6e; margin-bottom:22px; line-height:1.4; }
+  .letter-body { font-family:'Playfair Display',serif; font-style:italic; font-size:16.5px; line-height:1.95; color:#38182c; margin-bottom:30px; }
+  .letter-body p { margin-bottom:16px; }
+  .letter-body strong { font-style:normal; font-weight:700; color:#9b2a6e; }
+  .letter-sign { font-family:'Playfair Display',serif; font-size:14px; color:#6b2848; line-height:1.9; }
+  .signature { font-family:'Playfair Display',serif; font-style:italic; font-size:26px; color:#9b2a6e; margin-top:6px; }
+
+  .hearts-row { display:flex; gap:10px; margin:26px 0 0; justify-content:center; }
+  .heart { font-size:20px; animation:heartbeat 1.5s ease-in-out infinite; }
+  .heart:nth-child(2){animation-delay:0.2s} .heart:nth-child(3){animation-delay:0.4s}
+  @keyframes heartbeat { 0%,100%{transform:scale(1)} 30%{transform:scale(1.35)} 50%{transform:scale(1.12)} }
+
+  .petal { position:fixed; width:8px; height:11px; border-radius:50% 0 50% 0; opacity:0; pointer-events:none; z-index:999; animation:fall linear infinite; }
+  @keyframes fall { 0%{transform:translateY(-20px) rotate(0deg);opacity:0.75} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+  .customize-section { max-width:640px; width:100%; margin-top:20px; background:rgba(255,255,255,0.04); border:0.5px solid rgba(255,200,230,0.15); border-radius:12px; padding:22px 26px; }
+  .customize-section h3 { font-family:'Lato',sans-serif; font-weight:300; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:#a06888; margin-bottom:14px; }
+  .field-row { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .field-row label { font-size:11px; color:#a06888; letter-spacing:1.2px; text-transform:uppercase; }
+  .field-row input, .field-row textarea { background:rgba(255,255,255,0.05); border:0.5px solid rgba(255,180,220,0.2); border-radius:6px; color:#f9eef5; font-family:'Playfair Display',serif; font-style:italic; font-size:14px; padding:10px 14px; width:100%; outline:none; resize:none; transition:border-color 0.2s; }
+  .field-row input:focus, .field-row textarea:focus { border-color:rgba(200,100,170,0.5); }
+  .apply-btn { margin-top:14px; background:#9b2a6e; color:#fdf5fb; border:none; border-radius:6px; padding:10px 26px; font-family:'Lato',sans-serif; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:background 0.2s, transform 0.1s; }
+  .apply-btn:hover { background:#b83482; }
+  .apply-btn:active { transform:scale(0.97); }
+  .back-btn { display:inline-block; margin-top:18px; font-size:11px; color:#a06888; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:color 0.2s; }
+  .back-btn:hover { color:#c97ab0; }
+
+  .kilig-tag { display:inline-block; background:rgba(155,42,110,0.15); color:#c97ab0; font-size:11px; letter-spacing:1px; padding:3px 10px; border-radius:20px; margin-bottom:18px; border:0.5px solid rgba(155,42,110,0.3); }
+</style>
+
+<div id="stars"></div>
+
+<div class="page" id="page-envelope">
+  <div class="env-wrap">
+    <div class="envelope" id="envelope" onclick="openLetter()">
+      <div class="env-body">
+        <div class="env-flap" id="env-flap"></div>
+        <div class="env-left"></div>
+        <div class="env-right"></div>
+        <div class="env-bottom"></div>
+        <div class="seal">🌸</div>
+      </div>
+    </div>
+    <div class="open-hint">I-click para buksan ✦</div>
+  </div>
+</div>
+
+<div class="page" id="page-letter" style="display:none;">
+  <div class="letter-page visible">
+    <div class="letter-card" id="letter-card">
+      <div class="letter-date" id="letter-date"></div>
+      <div class="kilig-tag" id="kilig-tag">para sa aking mahal 🌸</div>
+
+      <div class="letter-greeting" id="letter-greeting">Hey <em>ikaw</em>,</div>
+
+      <div class="letter-body" id="letter-body">
+        <p>May gusto akong sabihin sa'yo — something na lagi kong nararamdaman pero hindi ko palaging nasasabi nang maayos. Kaya naisip ko, <strong>isulat ko na lang</strong>, para alam mo talaga.</p>
+        <p>Grabe ka, no? Every time kasama kita, parang ang saya-saya lang ng mundo — kahit minsan ang OA ng lahat. You make ordinary days feel sobrang special. 'Yung presence mo lang, enough na.</p>
+        <p>Gusto ko lang na malaman mo na <strong>mahal na mahal kita</strong> — not just today, but every single day. Ikaw 'yung pinaka-bet ko sa buhay. No cap, walang bawas. 🩷</p>
+      </div>
+
+      <div class="letter-sign">
+        Lagi mong mahal,<br>
+        <span class="signature" id="letter-from">— Ako</span>
+      </div>
+
+      <div class="hearts-row">
+        <span class="heart">🌸</span>
+        <span class="heart">💗</span>
+        <span class="heart">🌸</span>
+      </div>
+    </div>
+
+    <div class="customize-section">
+      <h3>✦ I-personalize ang iyong liham</h3>
+      <div class="field-row">
+        <label>Pangalan ng mahal mo</label>
+        <input type="text" id="inp-to" placeholder="cth: Babe, Love, [pangalan niya]..." />
+      </div>
+      <div class="field-row">
+        <label>Ang pangalan mo</label>
+        <input type="text" id="inp-from" placeholder="cth: Ako, [pangalan mo]..." />
+      </div>
+      <div class="field-row">
+        <label>Tagline sa itaas (cute na label)</label>
+        <input type="text" id="inp-tag" placeholder="cth: para sa aking forever, my person 🌸" />
+      </div>
+      <div class="field-row">
+        <label>Mensahe mo para sa kanya</label>
+        <textarea id="inp-msg" rows="5" placeholder="Isulat mo dito ang mensahe galing sa puso mo..."></textarea>
+      </div>
+      <button class="apply-btn" onclick="applyCustom()">I-apply ✦</button>
+    </div>
+
+    <a class="back-btn" onclick="goBack()">← Bumalik sa sobre</a>
+  </div>
+</div>
+
+<script>
+const months=["Enero","Pebrero","Marso","Abril","Mayo","Hunyo","Hulyo","Agosto","Setyembre","Oktubre","Nobyembre","Disyembre"];
+const d=new Date();
+document.getElementById('letter-date').textContent=`${d.getDate()} ng ${months[d.getMonth()]}, ${d.getFullYear()}`;
+
+const starsEl=document.getElementById('stars');
+for(let i=0;i<130;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${-Math.random()*5}s;--op:${0.25+Math.random()*0.75}`;
+  starsEl.appendChild(s);
+}
+
+function openLetter(){
+  document.getElementById('env-flap').classList.add('open');
+  setTimeout(()=>{
+    document.getElementById('page-envelope').style.display='none';
+    document.getElementById('page-letter').style.display='flex';
+    spawnPetals(24);
+  },680);
+}
+
+function goBack(){
+  document.getElementById('page-letter').style.display='none';
+  document.getElementById('page-envelope').style.display='flex';
+  document.getElementById('env-flap').classList.remove('open');
+}
+
+function applyCustom(){
+  const to=document.getElementById('inp-to').value.trim();
+  const from=document.getElementById('inp-from').value.trim();
+  const tag=document.getElementById('inp-tag').value.trim();
+  const msg=document.getElementById('inp-msg').value.trim();
+  if(to) document.getElementById('letter-greeting').innerHTML=`Hey <em>${to}</em>,`;
+  if(from) document.getElementById('letter-from').textContent=`— ${from}`;
+  if(tag) document.getElementById('kilig-tag').textContent=tag;
+  if(msg){
+    const b=document.getElementById('letter-body');
+    b.innerHTML=`<p>${msg.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')}</p>`;
+  }
+  const card=document.getElementById('letter-card');
+  card.style.animation='none';
+  void card.offsetHeight;
+  card.style.animation='fadeInUp 0.6s ease forwards';
+  spawnPetals(30);
+}
+
+function spawnPetals(n){
+  const colors=['#f4b8d8','#e8a0bf','#f9c8e0','#d4a0cc','#ffd6ee'];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.style.cssText=`left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*2.5}s;width:${6+Math.random()*9}px;height:${8+Math.random()*11}px`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),9000);
+  }
+}
+</script>
